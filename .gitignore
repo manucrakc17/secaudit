@@ -1,0 +1,25 @@
+# Variables de entorno reales (nunca subir secretos)
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / pnpm / Vite
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Sistema operativo / Editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
