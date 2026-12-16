@@ -1,0 +1,26 @@
+[
+  {
+    "id": "http-missing-hsts",
+    "category": "http",
+    "severity": "high",
+    "title": "Falta cabecera Strict-Transport-Security (HSTS)",
+    "description": "El sitio no indica a los navegadores que deben comunicarse únicamente mediante HTTPS.",
+    "evidence": "Cabecera 'Strict-Transport-Security' ausente en la respuesta HTTPS.",
+    "recommendation": "Agregar 'Strict-Transport-Security: max-age=31536000; includeSubDomains' en las respuestas HTTPS.",
+    "references": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security"
+    ]
+  },
+  {
+    "id": "dns-missing-dmarc",
+    "category": "dns",
+    "severity": "medium",
+    "title": "Sin registro DMARC configurado",
+    "description": "No existe un registro TXT en _dmarc para proteger el dominio contra suplantación de correo.",
+    "evidence": "Consulta TXT a _dmarc.ejemplo.cl devolvió NXDOMAIN.",
+    "recommendation": "Publicar un registro TXT inicial en _dmarc con política p=none y reporte rua para monitorear envíos legítimos.",
+    "references": [
+      "https://datatracker.ietf.org/doc/html/rfc7489"
+    ]
+  }
+]
