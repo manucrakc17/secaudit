@@ -6,6 +6,7 @@ from app.core.config import Settings
 from app.main import create_app
 from app.models.scan import Category, Finding, ScanStatus, Severity
 from app.scanners.base import Scanner
+from app.services.verification import VerificationService
 from tests.conftest import FixtureScanner
 
 
@@ -34,7 +35,10 @@ def test_create_and_get_scan_with_fake_scanner(
     client: TestClient,
     fake_scanner: FixtureScanner,
     sample_findings: list[Finding],
+    verification_service: VerificationService,
 ) -> None:
+    verification_service.mark_verified("ejemplo.cl")
+
     create_response = client.post("/api/scans", json={"domain": "  Ejemplo.CL. "})
 
     assert create_response.status_code == 202
@@ -56,6 +60,12 @@ def test_create_and_get_scan_with_fake_scanner(
     assert completed["error"] is None
     assert completed["findings"] == [finding.model_dump() for finding in sample_findings]
     assert fake_scanner.targets_seen == ["ejemplo.cl"]
+
+
+def test_create_scan_returns_403_when_domain_is_not_verified(client: TestClient) -> None:
+    response = client.post("/api/scans", json={"domain": "no-verificado.cl"})
+
+    assert response.status_code == 403
 
 
 def test_create_scan_rejects_invalid_domain(client: TestClient) -> None:
@@ -88,6 +98,7 @@ def test_scan_runs_multiple_scanners_and_aggregates_findings(
         settings=Settings(environment="test"),
         scanners=[fake_scanner, DelayedScanner(extra_finding)],
     )
+    app.state.verification_service.mark_verified("ejemplo.cl")
     client = TestClient(app)
 
     create_response = client.post("/api/scans", json={"domain": "ejemplo.cl"})
@@ -111,6 +122,7 @@ def test_scan_marks_failed_when_a_scanner_raises(
         settings=Settings(environment="test"),
         scanners=[fake_scanner, FailingScanner()],
     )
+    app.state.verification_service.mark_verified("ejemplo.cl")
     client = TestClient(app)
 
     create_response = client.post("/api/scans", json={"domain": "ejemplo.cl"})
